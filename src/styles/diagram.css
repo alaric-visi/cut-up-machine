@@ -1,0 +1,93 @@
+/* The cut diagram: construction lines in grey, the cut itself in the accent. */
+
+.diagram {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dg-reach circle,
+.dg-reach-line {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.dg-axis {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.dg-ticks line {
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+}
+
+.dg-fold {
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+}
+
+.dg-cross {
+  fill: none;
+  stroke: var(--color-text-soft);
+  stroke-width: 1;
+}
+
+.dg-arc {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+}
+
+.dg-arc--earlier {
+  opacity: 0.7;
+}
+
+.dg-lock {
+  fill: var(--color-text);
+}
+
+/* Erased words: bars on the axis, in ink, like the blacked-out words on the page. */
+.dg-erased {
+  fill: var(--color-text);
+  opacity: 0.75;
+}
+
+.dg-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-style: italic;
+  fill: var(--color-text-muted);
+  /* A halo in the ground colour keeps labels legible where lines cross them. */
+  paint-order: stroke;
+  stroke: var(--color-ground);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.dg-label--note {
+  fill: var(--color-text-soft);
+}
+
+/* The one orchestrated moment: on a new cut, each arc draws itself from old place to new. */
+.is-drawing .dg-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: dg-draw 0.6s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
+  animation-delay: calc(min(var(--i, 0), 120) * 3ms);
+}
+
+@keyframes dg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

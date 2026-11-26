@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0b16" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="Cut up, fold in and rearrange text with chance operations, after Burroughs, Gysin and Tzara."
+    />
+    <title>The Cut Up Machine</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Apply a chosen theme before the page draws, so it never flashes the other one.
+      try {
+        var theme = localStorage.getItem('cum:theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.style.colorScheme = theme;
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch (e) {}
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="app-header">
+        <h1 class="wordmark">
+          <svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 10h16M8 16h7M19 16h5M8 22h11" />
+          </svg>
+          The Cut Up Machine
+        </h1>
+        <div class="header-tools">
+          <div class="segmented segmented--small" role="radiogroup" aria-label="Theme" id="themeGroup">
+            <button type="button" role="radio" data-value="system" aria-checked="true" tabindex="0">Auto</button>
+            <button type="button" role="radio" data-value="light" aria-checked="false" tabindex="-1">Light</button>
+            <button type="button" role="radio" data-value="dark" aria-checked="false" tabindex="-1">Dark</button>
+          </div>
+          <button type="button" class="icon-btn" id="shortcutsBtn" aria-haspopup="dialog" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+        </div>
+      </header>
+
+      <main class="app">
+        <!-- Hero: the method, in large type, over a reading of the current cut -->
+        <div class="cell cell--title">
+          <p class="display" aria-hidden="true">
+            <span class="display-word" id="displayWord">Cut up.</span>
+            <span class="display-note" id="displayNote">p = 0.70</span>
+          </p>
+          <p class="lede">Chance operations on language, after Burroughs, Gysin and Tzara.</p>
+        </div>
+
+        <section class="cell cell--spec" aria-labelledby="specTitle">
+          <h2 class="sr-only" id="specTitle">This cut</h2>
+          <dl class="spec">
+            <div class="spec-item spec-item--method"><dt>Method</dt><dd id="specMethod">—</dd></div>
+            <div class="spec-item spec-item--seed"><dt>Seed</dt><dd id="specSeed">—</dd></div>
+            <div class="spec-item spec-item--step">
+              <dt>Step</dt>
+              <dd><span class="spec-big" id="specStep">00</span><span class="spec-of" id="specOf"></span></dd>
+            </div>
+            <div class="spec-item spec-item--pair spec-item--fragments"><dt>Fragments</dt><dd id="specFragments">—</dd></div>
+            <div class="spec-item spec-item--pair spec-item--moved"><dt id="specMovedLabel">Moved</dt><dd id="specMoved">—</dd></div>
+            <div class="spec-item spec-item--pair spec-item--locked"><dt>Locked</dt><dd id="specLocked">—</dd></div>
+            <div class="spec-item spec-item--pair spec-item--dropped"><dt>Dropped</dt><dd id="specDropped">—</dd></div>
+          </dl>
+        </section>
+
+        <section class="cell cell--diagram" aria-labelledby="diagramTitle">
+          <h2 class="sr-only" id="diagramTitle">Cut diagram</h2>
+          <div class="diagram" id="diagram"></div>
+        </section>
+
+        <!-- Workspace: controls on the left; the Cut bar, result and history on the right -->
+        <div class="cell cell--controls">
+          <div class="controls-inner">
+            <div class="share-banner block" id="shareBanner" role="region" aria-labelledby="shareBannerText" hidden>
+              <p class="share-banner-text" id="shareBannerText"></p>
+              <div class="share-banner-actions">
+                <button type="button" class="action-btn action-btn--primary" id="shareOpenBtn">Open it</button>
+                <button type="button" class="action-btn" id="shareDismissBtn">Not now</button>
+              </div>
+            </div>
+
+            <section class="block block--source">
+              <div class="label-row">
+                <label class="label" for="inputText">Your text<span class="sr-only" id="sourceLetter"></span></label>
+                <span class="source-counts" id="sourceCounts"></span>
+              </div>
+              <div class="source-tabs" role="tablist" aria-label="Texts to cut together" id="sourceTabs" hidden></div>
+              <div class="source-panel" id="sourcePanel">
+                <textarea
+                  id="inputText"
+                  class="source-area"
+                  placeholder="Paste or type any text here: a poem, a paragraph, a letter, a dream. Or drop a .txt file."
+                  aria-describedby="sourceMessage"
+                ></textarea>
+              </div>
+              <div class="source-mix" id="sourceMix" hidden>
+                <label class="label" for="weightInput" id="weightLabel">Share of A</label>
+                <input type="range" id="weightInput" class="chaos-slider weight-slider" min="0" max="100" step="5" value="100" />
+                <output class="weight-value" id="weightValue" for="weightInput">100%</output>
+                <button type="button" class="text-btn" id="removeSourceBtn">Remove A</button>
+              </div>
+              <p class="field-message" id="sourceMessage" role="status"></p>
+              <div class="source-tools">
+                <p class="samples hint" id="samples">Nothing to hand? Try </p>
+                <div class="source-buttons">
+                  <button type="button" class="text-btn" id="openFileBtn">Open a file</button>
+                  <button type="button" class="text-btn" id="addSourceBtn">Add text B</button>
+                </div>
+                <input type="file" id="fileInput" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden />
+              </div>
+            </section>
+
+            <section class="block" aria-labelledby="modeLabel">
+              <h2 class="label" id="modeLabel">Method</h2>
+              <div class="mode-group" role="radiogroup" aria-labelledby="modeLabel" aria-describedby="methodNote">
+                <button type="button" class="mode-btn active" role="radio" data-mode="words" aria-checked="true" tabindex="0">Words</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="phrases" aria-checked="false" tabindex="-1">Phrases</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="lines" aria-checked="false" tabindex="-1">Lines</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="hat" aria-checked="false" tabindex="-1">Hat</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="permute" aria-checked="false" tabindex="-1">Permute</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="fold" aria-checked="false" tabindex="-1">Fold-in</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="quarters" aria-checked="false" tabindex="-1">Quarters</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="columns" aria-checked="false" tabindex="-1">Columns</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="erasure" aria-checked="false" tabindex="-1">Erasure</button>
+                <button type="button" class="mode-btn" role="radio" data-mode="markov" aria-checked="false" tabindex="-1">Markov</button>
+              </div>
+              <p class="method-note" id="methodNote"></p>
+            </section>
+
+            <section class="block block--options" aria-label="Options">
+              <div class="chaos-row">
+                <label class="label" for="intensity">Chaos</label>
+                <input type="range" id="intensity" class="chaos-slider" min="0" max="100" value="70" step="1" />
+                <output class="chaos-value" id="intensityVal" for="intensity">70</output>
+              </div>
+              <div class="option-row">
+                <label class="toggle">
+                  <input type="checkbox" id="stripPunct" />
+                  Strip punctuation
+                </label>
+                <div class="seed-row">
+                  <label class="label" for="seedInput">Seed</label>
+                  <input
+                    type="text"
+                    id="seedInput"
+                    class="seed-input"
+                    placeholder="random"
+                    maxlength="7"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    aria-describedby="seedMessage"
+                  />
+                </div>
+              </div>
+              <p class="field-message" id="seedMessage" role="status"></p>
+            </section>
+
+            <details class="block shape" id="shapePanel">
+              <summary class="shape-summary">
+                <span class="label">Shape</span>
+                <span class="shape-reading" id="shapeReading">As cut</span>
+              </summary>
+              <div class="shape-body">
+                <div class="shape-field">
+                  <span class="shape-label" id="lineLengthLabel">Words a line</span>
+                  <span class="shape-inputs">
+                    <input type="number" class="num-input" id="minLineInput" min="1" max="16" inputmode="numeric" aria-label="Fewest words a line" />
+                    <span aria-hidden="true">to</span>
+                    <input type="number" class="num-input" id="maxLineInput" min="1" max="16" inputmode="numeric" aria-label="Most words a line" />
+                  </span>
+                </div>
+                <div class="shape-field">
+                  <label class="shape-label" for="stanzaSelect">Stanzas</label>
+                  <select class="select" id="stanzaSelect">
+                    <option value="0">None</option>
+                    <option value="2">Couplets</option>
+                    <option value="3">Tercets</option>
+                    <option value="4">Quatrains</option>
+                    <option value="5">Quintains</option>
+                    <option value="6">Sestets</option>
+                    <option value="8">Octaves</option>
+                  </select>
+                </div>
+                <div class="shape-field">
+                  <label class="shape-label" for="maxLinesInput">Keep the first</label>
+                  <span class="shape-inputs">
+                    <input type="number" class="num-input" id="maxLinesInput" min="0" max="9999" inputmode="numeric" placeholder="all" aria-describedby="maxLinesUnit" />
+                    <span id="maxLinesUnit">lines</span>
+                  </span>
+                </div>
+                <div class="shape-field">
+                  <label class="shape-label" for="caseSelect">Case</label>
+                  <select class="select" id="caseSelect">
+                    <option value="asis">As written</option>
+                    <option value="lower">lower case</option>
+                    <option value="upper">UPPER CASE</option>
+                    <option value="title">Title Case</option>
+                  </select>
+                </div>
+                <div class="shape-field">
+                  <label class="shape-label" for="lipogramInput">Leave out words with</label>
+                  <input type="text" class="num-input lipogram-input" id="lipogramInput" maxlength="1" placeholder="a letter" spellcheck="false" autocomplete="off" aria-describedby="shapeNote" />
+                </div>
+                <p class="hint shape-note" id="shapeNote">Words a line applies to Words, Hat and Markov. Leaving out a letter makes a lipogram, after Perec’s novel without an e.</p>
+                <button type="button" class="text-btn" id="resetShapeBtn">Reset shape</button>
+              </div>
+            </details>
+
+          </div>
+        </div>
+
+        <section class="cell cell--result" aria-labelledby="resultLabel">
+          <!-- The Cut bar runs between the drawing and the material, right above what it produces. -->
+          <div class="cut-bar">
+            <button type="button" class="cut-btn" id="cutBtn">
+              <span class="cut-btn-label">Cut Up</span>
+              <span class="cut-line" aria-hidden="true"><span class="scissor-anim">✂</span></span>
+              <kbd class="cut-btn-key" id="cutKey" aria-hidden="true">Ctrl ↵</kbd>
+            </button>
+          </div>
+          <div class="result-body">
+          <div class="result-head">
+            <h2 class="label" id="resultLabel">Result</h2>
+            <div class="result-tools" id="resultTools" hidden>
+              <div class="click-action" id="clickAction">
+              <span class="hint" id="clickActionLabel">Click to</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="clickActionLabel" id="clickActionGroup">
+                <button type="button" role="radio" data-value="lock" aria-checked="true" tabindex="0">Lock</button>
+                <button type="button" role="radio" data-value="drop" aria-checked="false" tabindex="-1">Drop</button>
+              </div>
+              </div>
+              <button type="button" class="action-btn action-btn--icon" id="undoBtn" aria-label="Undo" title="Undo">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></svg>
+              </button>
+              <button type="button" class="action-btn action-btn--icon" id="redoBtn" aria-label="Redo" title="Redo">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5" /><path d="M20 9H9a5 5 0 0 0 0 10h3" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="paper">
+            <div class="output-box empty" id="outputBox" aria-describedby="resultHint">Your cut-up will appear here.</div>
+
+            <div class="editor" id="editor" hidden>
+              <label class="sr-only" for="editArea">Edit the result</label>
+              <textarea id="editArea" class="edit-area"></textarea>
+              <div class="editor-actions">
+                <span class="hint">Line breaks are kept. Saving adds a step to the history.</span>
+                <button type="button" class="action-btn" id="cancelEditBtn">Cancel</button>
+                <button type="button" class="action-btn action-btn--primary" id="saveEditBtn">Save edit</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="source-legend hint" id="sourceLegend" hidden></p>
+
+          <div class="hat-bar" id="hatBar" hidden>
+            <button type="button" class="action-btn action-btn--primary" id="drawBtn">Draw a word</button>
+            <button type="button" class="action-btn" id="drawRestBtn">Draw the rest</button>
+            <span class="hint hat-count" id="hatCount"></span>
+          </div>
+
+          <p class="field-message" id="resultMessage" role="status"></p>
+          <p class="hint result-hint" id="resultHint" hidden></p>
+
+          <div class="output-actions" id="outputActions" hidden>
+            <button type="button" class="action-btn" id="copyBtn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="1" />
+                <path d="M16 8V5H5v11h3" />
+              </svg>
+              <span id="copyLabel">Copy</span>
+            </button>
+            <button type="button" class="action-btn" id="recutBtn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4" />
+                <path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4" />
+              </svg>
+              Re-cut
+            </button>
+            <button type="button" class="action-btn" id="editBtn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13 7l4 4" /></svg>
+              Edit
+            </button>
+            <button type="button" class="action-btn" id="useSeedBtn" title="Use this seed for the next cuts">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5" /><path d="M8 3h8l-1 6 3 4H6l3-4-1-6z" /></svg>
+              Pin seed
+            </button>
+            <button type="button" class="action-btn" id="useAsInputBtn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5" /><path d="M6 11l6-6 6 6" /></svg>
+              Use as input
+            </button>
+            <button type="button" class="action-btn" id="saveBtn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+              <span id="saveLabel">Save to notebook</span>
+            </button>
+            <button type="button" class="action-btn" id="speakBtn" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /></svg>
+              <span id="speakLabel">Read aloud</span>
+            </button>
+          </div>
+
+          <details class="export" id="exportPanel" hidden>
+            <summary class="action-btn export-summary">Share and export</summary>
+            <div class="export-body">
+              <div class="export-row">
+                <button type="button" class="action-btn" id="copyLinkBtn"><span id="copyLinkLabel">Copy link</span></button>
+                <label class="toggle">
+                  <input type="checkbox" id="linkTextToggle" checked />
+                  Include the text
+                </label>
+              </div>
+              <p class="hint export-note">A link carries the recipe: method, settings, seed and, if included, the text. Changes made by hand don’t travel with it.</p>
+              <div class="export-row">
+                <button type="button" class="action-btn" id="copyMarkdownBtn"><span id="copyMarkdownLabel">Copy as Markdown</span></button>
+                <button type="button" class="action-btn" id="downloadTxtBtn">Download .txt</button>
+                <button type="button" class="action-btn" id="cardBtn">Specimen card (PNG)</button>
+                <button type="button" class="action-btn" id="printBtn">Print (A5)</button>
+              </div>
+              <p class="field-message" id="exportMessage" role="status"></p>
+            </div>
+          </details>
+          </div>
+        </section>
+
+        <section class="cell cell--history" id="historySection" aria-label="History and notebook" hidden>
+          <div class="history-row">
+            <div class="panel-tabs" role="tablist" aria-label="Cuts kept" id="panelTabs">
+              <button type="button" class="panel-tab" role="tab" id="historyTab" aria-controls="historyPanel" aria-selected="true" data-panel="history" data-index="0">
+                History <span class="history-count" id="historyCount"></span>
+              </button>
+              <button type="button" class="panel-tab" role="tab" id="notebookTab" aria-controls="notebookPanel" aria-selected="false" tabindex="-1" data-panel="notebook" data-index="1">
+                Notebook <span class="history-count" id="notebookCount"></span>
+              </button>
+            </div>
+            <button type="button" class="text-btn" id="historyClearBtn" aria-label="Clear history (starred cuts are kept)" title="Starred cuts are kept">Clear</button>
+            <button type="button" class="text-btn" id="notebookExportBtn" hidden>Export as Markdown</button>
+          </div>
+          <div class="panel" id="historyPanel" role="tabpanel" aria-labelledby="historyTab">
+            <ol class="history-list" id="historyList"></ol>
+          </div>
+          <div class="panel" id="notebookPanel" role="tabpanel" aria-labelledby="notebookTab" hidden>
+            <div class="tag-filter" id="tagFilter" role="group" aria-label="Show tagged"></div>
+            <ol class="history-list notebook-list" id="notebookList"></ol>
+            <p class="hint notebook-empty" id="notebookEmpty">Save a result to keep it here. The notebook stays in this browser, and clearing the history leaves it alone.</p>
+          </div>
+        </section>
+
+        <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <div class="print-sheet" id="printSheet" aria-hidden="true"></div>
+
+    <dialog class="shortcuts" id="shortcutsDialog" aria-labelledby="shortcutsTitle">
+      <h2 id="shortcutsTitle">Keyboard shortcuts</h2>
+      <div id="shortcutsBody"></div>
+      <form method="dialog">
+        <button class="action-btn" type="submit">Close</button>
+      </form>
+    </dialog>
+  </body>
+</html>

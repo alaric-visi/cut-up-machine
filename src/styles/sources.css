@@ -1,0 +1,209 @@
+/* Several texts: tabs over one editor, a mix control, and buttons to add or open a text. */
+
+.source-tabs {
+  display: flex;
+  margin-bottom: calc(-1 * var(--hairline));
+}
+
+.source-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.source-tab + .source-tab {
+  margin-left: calc(-1 * var(--hairline));
+}
+
+.source-tab:hover {
+  color: var(--color-text);
+}
+
+/* The open text's tab joins the paper below it. */
+.source-tab[aria-selected='true'] {
+  z-index: 1;
+  border-bottom-color: var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-text);
+  box-shadow: inset 0 2px 0 var(--color-text);
+}
+
+.source-tab-meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.source-tabs:not([hidden]) + .source-panel textarea {
+  border-top-left-radius: 0;
+}
+
+/* A text file dragged over the editor. */
+.source-panel.is-dropping textarea {
+  outline: 2px dashed var(--color-text);
+  outline-offset: -6px;
+}
+
+.source-mix {
+  display: grid;
+  grid-template-columns: auto 1fr 5ch auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.weight-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.source-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.source-tools .samples {
+  margin: 0;
+}
+
+.source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-left: auto;
+}
+
+.field-message.is-note {
+  color: var(--color-text-soft);
+}
+
+/* Shape: constraints on the output, folded away until wanted. */
+
+.shape-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: 28px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.shape-summary::-webkit-details-marker {
+  display: none;
+}
+
+.shape-summary::before {
+  content: '+';
+  width: 1ch;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.shape[open] > .shape-summary::before {
+  content: '−';
+}
+
+.shape-summary:hover .label {
+  color: var(--color-text);
+}
+
+.shape-reading {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shape-body {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.shape-field {
+  display: contents;
+}
+
+.shape-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-soft);
+}
+
+.shape-inputs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.num-input,
+.select {
+  justify-self: start;
+  min-height: 30px;
+  padding: var(--space-1) var(--space-2);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.num-input {
+  width: 9ch;
+}
+
+.lipogram-input {
+  width: 12ch;
+}
+
+.num-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.shape-note {
+  grid-column: 1 / -1;
+  max-width: 62ch;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.shape-body .text-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.text-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .source-tab,
+  .num-input,
+  .select {
+    min-height: 44px;
+  }
+}

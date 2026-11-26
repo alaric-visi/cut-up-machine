@@ -1,0 +1,69 @@
+/*
+ * Design tokens: the only place colours, type and spacing are defined.
+ * scripts/check-tokens.mjs fails the build if a raw colour appears in any other stylesheet.
+ *
+ * "Schematic": the interface is a technical drawing of a cut (the machine); only the text
+ * being cut is typewritten (the material). Colours are light-dark(light, dark) pairs and
+ * follow `color-scheme`, which the theme switch sets on :root.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces: drawing ground, raised panels, and the paper the material sits on. */
+  --color-ground: light-dark(#f2f1ec, #0c0b16);
+  --color-panel: light-dark(#f8f7f3, #12111f);
+  --color-paper: light-dark(#fdfcf9, #171627);
+
+  /* Ink */
+  --color-text: light-dark(#0c0b16, #e8e6ef);
+  --color-text-soft: light-dark(#3d3b48, #b9b6c6);
+  --color-text-muted: light-dark(#5f5c69, #8f8c9f);
+  --color-text-danger: light-dark(#b3261e, #ff8f88);
+
+  /* Lines: hairlines for structure, stronger ones for the drawing's axis and controls. */
+  --color-hairline: light-dark(rgb(12 11 22 / 0.14), rgb(232 230 239 / 0.14));
+  --color-line: light-dark(rgb(12 11 22 / 0.3), rgb(232 230 239 / 0.3));
+  --color-line-strong: light-dark(rgb(12 11 22 / 0.55), rgb(232 230 239 / 0.55));
+
+  /* The one accent: the active method, the cut arcs, focus rings. Nothing else. */
+  --color-accent: light-dark(#1f55d6, #5b8cff);
+
+  /* Locked fragments: a tint plus an underline (so it isn't colour alone). */
+  --color-lock: light-dark(#e4e1d6, #2b2940);
+  --color-danger-line: light-dark(#b3261e, #ff8f88);
+  --color-backdrop: light-dark(rgb(12 11 22 / 0.35), rgb(0 0 0 / 0.6));
+  --shadow-lift: 0 6px 24px light-dark(rgb(12 11 22 / 0.18), rgb(0 0 0 / 0.5));
+
+  /* Type: Archivo (wide, thin) for the machine's display and prose, DM Mono for readings,
+     Special Elite only for the material. */
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --font-type: 'Special Elite', 'Courier New', monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-display: clamp(52px, 6.4vw, 92px);
+
+  --stretch-wide: 112%;
+  --weight-thin: 220;
+  --weight-light: 320;
+  --weight-regular: 420;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --hairline: 1px;
+  --radius: 2px;
+  --header-height: 56px;
+  --frame-max: 1440px;
+}

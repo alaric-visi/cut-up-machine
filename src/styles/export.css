@@ -1,0 +1,267 @@
+/* Share and export, the notebook, a shared link waiting to open, reading aloud, and print. */
+
+.export {
+  margin-top: var(--space-3);
+}
+
+.export-summary {
+  list-style: none;
+}
+
+.export-summary::-webkit-details-marker {
+  display: none;
+}
+
+.export-summary::after {
+  content: '+';
+  margin-left: var(--space-1);
+  font-family: var(--font-mono);
+}
+
+.export[open] > .export-summary::after {
+  content: '−';
+}
+
+.export-body {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--color-hairline);
+  border-radius: var(--radius);
+}
+
+.export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.export-note {
+  max-width: 62ch;
+  margin: var(--space-2) 0 var(--space-4);
+  line-height: 1.5;
+}
+
+/* A shared link that would replace the text here waits for a yes. */
+.share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  background: var(--color-panel);
+  box-shadow: inset 2px 0 0 var(--color-text);
+}
+
+.share-banner-text {
+  flex: 1 1 28ch;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.share-banner-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* The line being read aloud: inverse, like a typewriter's ribbon reversed. */
+.frag.speaking {
+  background: var(--color-text);
+  color: var(--color-paper);
+}
+
+/* History and Notebook tabs */
+
+.panel-tabs {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.panel-tab {
+  min-height: 28px;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.panel-tab:hover {
+  color: var(--color-text);
+}
+
+.panel-tab[aria-selected='true'] {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+
+.history-row .text-btn + .text-btn {
+  margin-left: var(--space-4);
+}
+
+.tag-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+}
+
+.tag-btn {
+  min-height: 26px;
+  padding: 2px var(--space-2);
+  border: var(--hairline) solid var(--color-line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.tag-btn[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-ground);
+}
+
+.note-item {
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: var(--space-2);
+}
+
+.note-text {
+  font-family: var(--font-type);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note-text--ancestor {
+  color: var(--color-text-soft);
+}
+
+.note-meta {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.note-tags {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.note-tag-input {
+  width: min(32ch, 100%);
+}
+
+.note-lineage {
+  margin-top: var(--space-2);
+}
+
+.note-lineage summary {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.note-lineage ol {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  border-left: var(--hairline) solid var(--color-line);
+  list-style: none;
+}
+
+.note-lineage li + li {
+  margin-top: var(--space-3);
+}
+
+.note-actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.note-delete[data-confirm] {
+  color: var(--color-text-danger);
+}
+
+.notebook-empty {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-top: var(--hairline) solid var(--color-hairline);
+}
+
+@media (pointer: coarse) {
+  .panel-tab,
+  .tag-btn {
+    min-height: 44px;
+  }
+}
+
+/* Print: an A5 sheet with the method, the text and the recipe, always in light ink. */
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A5;
+    margin: 16mm 14mm;
+  }
+
+  body > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    color-scheme: light;
+    color: var(--color-text);
+    background: var(--color-paper);
+  }
+
+  .print-method {
+    margin: 0 0 10mm;
+    font-family: var(--font-display);
+    font-size: 40pt;
+    font-weight: var(--weight-thin);
+    font-stretch: var(--stretch-wide);
+    line-height: 1;
+  }
+
+  .print-text {
+    font-family: var(--font-type);
+    font-size: 11.5pt;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .print-erased {
+    background: var(--color-text);
+    color: transparent;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-colophon {
+    margin: 10mm 0 0;
+    padding-top: 3mm;
+    border-top: 0.5pt solid var(--color-line-strong);
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    color: var(--color-text-soft);
+  }
+}

@@ -1,0 +1,178 @@
+/*
+ * The page as a drawing sheet: a frame, a title strip, and cells divided by hairlines.
+ *
+ *   ┌──────────────┬─────────────────────────┐
+ *   │ title        │                         │
+ *   ├──────────────┤ diagram                 │
+ *   │ spec         │                         │
+ *   ├──────────────┼─────────────────────────┤
+ *   │ controls     │ ✂ Cut Up - - - - - - -  │
+ *   │              │ result                  │
+ *   │              ├─────────────────────────┤
+ *   │              │ history                 │
+ *   └──────────────┴─────────────────────────┘
+ */
+
+.frame {
+  max-width: var(--frame-max);
+  min-height: 100vh;
+  margin: 0 auto;
+  border-inline: var(--hairline) solid var(--color-hairline);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--header-height);
+  padding: 0 var(--space-5);
+  border-bottom: var(--hairline) solid var(--color-hairline);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  font-stretch: var(--stretch-wide);
+}
+
+.wordmark-mark {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    'title diagram'
+    'spec diagram'
+    'controls result'
+    'controls history';
+}
+
+.cell {
+  min-width: 0;
+}
+
+.cell--title {
+  grid-area: title;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(180px, 22vh, 260px);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-right: var(--hairline) solid var(--color-hairline);
+}
+
+.cell--spec {
+  grid-area: spec;
+  border-right: var(--hairline) solid var(--color-hairline);
+  border-top: var(--hairline) solid var(--color-hairline);
+}
+
+.cell--diagram {
+  grid-area: diagram;
+  position: relative;
+  min-height: 300px;
+}
+
+.cell--controls {
+  grid-area: controls;
+  border-right: var(--hairline) solid var(--color-hairline);
+  border-top: var(--hairline) solid var(--color-hairline);
+}
+
+/* On wide screens the text box stops growing at 40% of the window. */
+@media (min-width: 961px) {
+  .source-area {
+    max-height: 40vh;
+  }
+}
+
+.cell--result {
+  grid-area: result;
+}
+
+.result-body {
+  padding: var(--space-5);
+}
+
+.cell--history {
+  grid-area: history;
+  padding: 0 var(--space-5) var(--space-7);
+}
+
+.block {
+  padding: var(--space-5);
+  border-bottom: var(--hairline) solid var(--color-hairline);
+}
+
+/* One column on tablets and phones: the result comes straight after the controls. */
+@media (max-width: 960px) {
+  .frame {
+    border-inline: 0;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    padding: 0 var(--space-4);
+  }
+
+  .wordmark {
+    font-size: var(--text-base);
+    font-stretch: normal;
+    white-space: nowrap;
+  }
+
+  .segmented--small button {
+    padding-inline: 7px;
+  }
+
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'title' 'controls' 'result' 'diagram' 'spec' 'history';
+  }
+
+  .cell--title,
+  .cell--spec,
+  .cell--controls {
+    border-right: 0;
+  }
+
+  .cell--title {
+    min-height: 0;
+    padding: var(--space-6) var(--space-4) var(--space-5);
+  }
+
+  .cell--diagram {
+    min-height: 240px;
+    border-top: var(--hairline) solid var(--color-hairline);
+  }
+
+  .cell--spec {
+    border-bottom: var(--hairline) solid var(--color-hairline);
+  }
+
+  .block,
+  .result-body,
+  .cell--history {
+    padding-inline: var(--space-4);
+  }
+}

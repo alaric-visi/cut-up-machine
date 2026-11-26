@@ -1,0 +1,140 @@
+/* The display line: the method as a verb, very large and very thin, with a full stop. */
+.display {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: var(--weight-thin);
+  font-stretch: var(--stretch-wide);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+}
+
+/* Its annotation, set like a note on a drawing ("V = c" in the reference). */
+.display-note {
+  margin-top: 0.15em;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-style: italic;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.lede {
+  max-width: 34ch;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-soft);
+}
+
+/* The spec table: a title block reading the cut on screen. */
+.spec {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(112px, 0.8fr);
+  grid-template-areas:
+    'method seed step'
+    'fragments locked step'
+    'moved dropped step';
+  margin: 0;
+}
+
+.spec-item {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-right: var(--hairline) solid var(--color-hairline);
+  border-bottom: var(--hairline) solid var(--color-hairline);
+}
+
+.spec-item dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.spec-item dd {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.spec-item--method {
+  grid-area: method;
+}
+
+.spec-item--seed {
+  grid-area: seed;
+}
+
+.spec-item--fragments {
+  grid-area: fragments;
+}
+
+.spec-item--moved {
+  grid-area: moved;
+  border-bottom: 0;
+}
+
+.spec-item--locked {
+  grid-area: locked;
+}
+
+.spec-item--dropped {
+  grid-area: dropped;
+  border-bottom: 0;
+}
+
+/* Paired readings sit on one line: name on the left, value on the right. */
+.spec-item--pair {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: 6px;
+}
+
+.spec-item--pair dd {
+  margin: 0;
+}
+
+.spec-item--step {
+  grid-area: step;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.spec-item--step dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.spec-big {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: var(--weight-thin);
+  font-stretch: var(--stretch-wide);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.spec-of {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 960px) {
+  .spec-big {
+    font-size: 52px;
+  }
+}
